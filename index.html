@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizMaster - Online Quiz</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg,#141e46,#3b267b,#7451b8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: white;
+}
+
+.container {
+    width: 100%;
+    max-width: 750px;
+    background: #ffffff;
+    color: #222;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 15px 45px rgba(0,0,0,.3);
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    color: #5135a5;
+    font-size: 30px;
+}
+
+header p {
+    color: #777;
+    margin-top: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    margin: 20px 0;
+    font-size: 16px;
+}
+
+button {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 9px;
+    background: #6045bd;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover {
+    background: #382080;
+    transform: translateY(-2px);
+}
+
+.start-btn {
+    width: 100%;
+}
+
+.info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+    font-weight: bold;
+    color: #5135a5;
+}
+
+.progress {
+    height: 9px;
+    background: #eee;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #7451d5;
+    transition: .3s;
+}
+
+.question {
+    font-size: 21px;
+    font-weight: bold;
+    margin-bottom: 22px;
+    line-height: 1.5;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 12px 0;
+    background: #f3f0fc;
+    color: #333;
+    border: 2px solid transparent;
+}
+
+.option:hover {
+    background: #e5dcff;
+    color: #333;
+}
+
+.option.selected {
+    border-color: #6045bd;
+    background: #e5dcff;
+}
+
+.option:disabled {
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.controls {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+#quiz, #result {
+    display: none;
+}
+
+#timer {
+    color: #e74c3c;
+}
+
+.result-box {
+    text-align: center;
+}
+
+.score {
+    font-size: 55px;
+    font-weight: bold;
+    color: #6045bd;
+    margin: 20px;
+}
+
+.stat {
+    background: #f5f2ff;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 10px 0;
+    font-weight: bold;
+}
+
+.review {
+    margin-top: 25px;
+    text-align: left;
+}
+
+.review-item {
+    padding: 15px;
+    background: #f5f2ff;
+    margin: 12px 0;
+    border-radius: 10px;
+    line-height: 1.6;
+}
+
+.correct {
+    color: #168b4a;
+}
+
+.wrong {
+    color: #d93636;
+}
+
+@media(max-width:500px) {
+    .container {
+        padding: 20px;
+    }
+
+    header h1 {
+        font-size: 25px;
+    }
+
+    .question {
+        font-size: 18px;
+    }
+
+    .info {
+        font-size: 13px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>🎓 QuizMaster</h1>
+    <p>Test Your Knowledge & Improve Your Skills</p>
+</header>
+
+<!-- START PAGE -->
+<div id="start">
+    <h2>Welcome to Online Quiz!</h2>
+    <p>Enter your name to start the quiz.</p>
+
+    <input type="text" id="studentName"
+    placeholder="Enter Your Name">
+
+    <div class="stat">📝 Total Questions: 10</div>
+    <div class="stat">⏱️ Time: 5 Minutes</div>
+    <div class="stat">🏆 Each Question: 10 Marks</div>
+
+    <button class="start-btn" onclick="startQuiz()">
+        Start Quiz →
+    </button>
+</div>
+
+<!-- QUIZ PAGE -->
+<div id="quiz">
+
+    <div class="info">
+        <span id="questionCount">Question 1/10</span>
+        <span id="timer">05:00</span>
+    </div>
+
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="question" id="question"></div>
+
+    <div id="options"></div>
+
+    <div class="controls">
+        <button onclick="previousQuestion()">← Previous</button>
+        <button onclick="nextQuestion()" id="nextBtn">
+            Next →
+        </button>
+    </div>
+
+</div>
+
+<!-- RESULT PAGE -->
+<div id="result">
+    <div class="result-box">
+
+        <h2>🏆 Quiz Completed!</h2>
+        <p id="greeting"></p>
+
+        <div class="score" id="score">0/100</div>
+
+        <div class="stat" id="percentage"></div>
+        <div class="stat" id="correct"></div>
+        <div class="stat" id="incorrect"></div>
+        <div class="stat" id="grade"></div>
+
+        <button onclick="restartQuiz()">
+            🔄 Restart Quiz
+        </button>
+
+    </div>
+
+    <div class="review">
+        <h3>📋 Answer Review</h3>
+        <div id="reviewList"></div>
+    </div>
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+question: "What does HTML stand for?",
+options: [
+"Hyper Text Markup Language",
+"High Text Machine Language",
+"Hyper Tool Multi Language",
+"Home Text Markup Language"
+],
+answer: 0
+},
+
+{
+question: "Which language is used for web styling?",
+options: ["HTML","CSS","Python","Java"],
+answer: 1
+},
+
+{
+question: "Which keyword declares a variable in JavaScript?",
+options: ["print","echo","let","display"],
+answer: 2
+},
+
+{
+question: "Which symbol is used for single-line comments in JavaScript?",
+options: ["<!--","//","**","##"],
+answer: 1
+},
+
+{
+question: "Which method displays a message in the browser console?",
+options: ["console.log()","print()","show()","display()"],
+answer: 0
+},
+
+{
+question: "Which HTML tag creates a hyperlink?",
+options: ["<link>","<a>","<href>","<url>"],
+answer: 1
+},
+
+{
+question: "Which operator is used for strict equality in JavaScript?",
+options: ["=","==","===","!="],
+answer: 2
+},
+
+{
+question: "Which method adds an element to the end of an array?",
+options: ["push()","pop()","shift()","remove()"],
+answer: 0
+},
+
+{
+question: "Which HTML tag is used for the largest heading?",
+options: ["<h6>","<head>","<h1>","<heading>"],
+answer: 2
+},
+
+{
+question: "Which function converts a string into an integer?",
+options: ["NumberText()","parseInt()","toString()","parseFloat()"],
+answer: 1
+}
+
+];
+
+let currentQuestion = 0;
+let answers = [];
+let timeLeft = 300;
+let timerInterval;
+let userName = "";
+
+function startQuiz() {
+
+    userName = document.getElementById("studentName").value.trim();
+
+    if(userName === "") {
+        alert("Please enter your name!");
+        return;
+    }
+
+    document.getElementById("start").style.display = "none";
+    document.getElementById("quiz").style.display = "block";
+
+    currentQuestion = 0;
+    answers = new Array(questions.length).fill(null);
+    timeLeft = 300;
+
+    showQuestion();
+    startTimer();
+}
+
+function showQuestion() {
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionCount").innerText =
+    `Question ${currentQuestion + 1}/${questions.length}`;
+
+    document.getElementById("question").innerText =
+    q.question;
+
+    document.getElementById("progressBar").style.width =
+    ((currentQuestion + 1) / questions.length * 100) + "%";
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    q.options.forEach((option,index) => {
+
+        const btn = document.createElement("button");
+
+        btn.className = "option";
+        btn.innerText = option;
+
+        if(answers[currentQuestion] === index) {
+            btn.classList.add("selected");
+        }
+
+        btn.onclick = function() {
+            answers[currentQuestion] = index;
+            showQuestion();
+        };
+
+        optionsDiv.appendChild(btn);
+
+    });
+
+    document.getElementById("nextBtn").innerText =
+    currentQuestion === questions.length - 1
+    ? "Submit Quiz ✓"
+    : "Next →";
+}
+
+function nextQuestion() {
+
+    if(answers[currentQuestion] === null) {
+        alert("Please select an answer!");
+        return;
+    }
+
+    if(currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        showQuestion();
+    } else {
+        finishQuiz();
+    }
+}
+
+function previousQuestion() {
+
+    if(currentQuestion > 0) {
+        currentQuestion--;
+        showQuestion();
+    }
+
+}
+
+function startTimer() {
+
+    clearInterval(timerInterval);
+
+    timerInterval = setInterval(() => {
+
+        timeLeft--;
+
+        let minutes = Math.floor(timeLeft / 60);
+        let seconds = timeLeft % 60;
+
+        document.getElementById("timer").innerText =
+        String(minutes).padStart(2,"0") + ":" +
+        String(seconds).padStart(2,"0");
+
+        if(timeLeft <= 0) {
+            finishQuiz();
+        }
+
+    },1000);
+
+}
+
+function finishQuiz() {
+
+    clearInterval(timerInterval);
+
+    let score = 0;
+    let correctCount = 0;
+
+    questions.forEach((q,index) => {
+
+        if(answers[index] === q.answer) {
+            score += 10;
+            correctCount++;
+        }
+
+    });
+
+    let wrongCount = questions.length - correctCount;
+    let percentage = score;
+
+    let grade = percentage >= 90 ? "Excellent ⭐" :
+                percentage >= 70 ? "Very Good 👏" :
+                percentage >= 50 ? "Good 👍" :
+                "Keep Practicing 💪";
+
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+    document.getElementById("greeting").innerText =
+    "Congratulations, " + userName + "!";
+
+    document.getElementById("score").innerText =
+    score + "/100";
+
+    document.getElementById("percentage").innerText =
+    "Percentage: " + percentage + "%";
+
+    document.getElementById("correct").innerText =
+    "Correct Answers: " + correctCount;
+
+    document.getElementById("incorrect").innerText =
+    "Wrong / Unanswered: " + wrongCount;
+
+    document.getElementById("grade").innerText =
+    "Performance: " + grade;
+
+    let review = "";
+
+    questions.forEach((q,index) => {
+
+        let selected = answers[index];
+
+        review += `
+        <div class="review-item">
+
+        <b>Q${index+1}. ${q.question}</b><br>
+
+        Your Answer:
+        <span class="${selected === q.answer ? 'correct':'wrong'}">
+        ${selected === null ? 'Not Answered' : q.options[selected]}
+        </span><br>
+
+        Correct Answer:
+        <span class="correct">
+        ${q.options[q.answer]}
+        </span>
+
+        </div>
+        `;
+
+    });
+
+    document.getElementById("reviewList").innerHTML = review;
+}
+
+function restartQuiz() {
+
+    clearInterval(timerInterval);
+
+    document.getElementById("result").style.display = "none";
+    document.getElementById("start").style.display = "block";
+
+    document.getElementById("studentName").value = "";
+
+    document.getElementById("timer").innerText = "05:00";
+}
+
+</script>
+
+</body>
+</html>
